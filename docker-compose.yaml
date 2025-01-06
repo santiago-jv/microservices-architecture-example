@@ -1,0 +1,102 @@
+version: "3.9"
+
+networks:
+  shayne-net:
+    driver: bridge
+
+services:
+  rabbitmq:
+    image: "rabbitmq:4-management"
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"  
+      - "15672:15672" 
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}  
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+       - shayne-net
+
+  auth-microservice:
+    build:
+      context: ./auth-microservice
+      dockerfile: Dockerfile
+    container_name: auth-microservice
+    networks:
+      - shayne-net
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      PORT: ${AUTH_PORT}
+      DATABASE_HOST: ${AUTH_DATABASE_HOST}
+      DATABASE_USERNAME: ${AUTH_DATABASE_USERNAME}
+      DATABASE_PASSWORD: ${AUTH_DATABASE_PASSWORD}
+      DATABASE_NAME: ${AUTH_DATABASE_NAME}
+      DATABASE_PORT: ${AUTH_DATABASE_PORT}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      RABBITMQ_NOTIFICATION_QUEUE: ${RABBITMQ_NOTIFICATION_QUEUE}
+    ports:
+      - "${AUTH_PORT}:${AUTH_PORT}"
+    depends_on:
+      - auth-db
+      - rabbitmq
+
+  auth-db:
+    image: mysql:8
+    container_name: auth-db
+    networks:
+      - shayne-net
+    environment:
+      MYSQL_ROOT_PASSWORD: ${AUTH_DATABASE_PASSWORD}
+      MYSQL_DATABASE: ${AUTH_DATABASE_NAME}
+    volumes:
+      - auth-db-data:/var/lib/mysql
+    ports:
+      - "3308:3306"
+
+  notification-microservice:
+    build:
+      context: ./notification-microservice
+      dockerfile: Dockerfile
+    container_name: notification-microservice
+    networks:
+      - shayne-net
+    environment:
+      NODE_ENV: ${NODE_ENV}
+      PORT: ${NOTIFICATION_PORT}
+      DATABASE_HOST: ${NOTIFICATION_DATABASE_HOST}
+      DATABASE_USERNAME: ${NOTIFICATION_DATABASE_USERNAME}
+      DATABASE_PASSWORD: ${NOTIFICATION_DATABASE_PASSWORD}
+      DATABASE_NAME: ${NOTIFICATION_DATABASE_NAME}
+      DATABASE_PORT: ${NOTIFICATION_DATABASE_PORT}
+      RABBITMQ_URL: ${RABBITMQ_URL}
+      RABBITMQ_NOTIFICATION_QUEUE: ${RABBITMQ_NOTIFICATION_QUEUE}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      SQS_EMAIL_QUEUE_URL: ${SQS_EMAIL_QUEUE_URL}
+      WEB_URL: ${WEB_URL}
+    ports:
+      - "${NOTIFICATION_PORT}:${NOTIFICATION_PORT}"
+    depends_on:
+      - notification-db
+      - rabbitmq
+
+  notification-db:
+    image: mysql:8
+    container_name: notification-db
+    networks:
+      - shayne-net
+    environment:
+      MYSQL_ROOT_PASSWORD: ${NOTIFICATION_DATABASE_PASSWORD}
+      MYSQL_DATABASE: ${NOTIFICATION_DATABASE_NAME}
+    volumes:
+      - notification-db-data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+
+volumes:
+  account-db-data: 
+  auth-db-data:
+  notification-db-data:
+  rabbitmq_data:

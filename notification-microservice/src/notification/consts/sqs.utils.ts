@@ -1,0 +1,4 @@
+export enum SQSQueueType {
+    EMAIL_NOTIFICATION = 'EMAIL_NOTIFICATION',
+}
+

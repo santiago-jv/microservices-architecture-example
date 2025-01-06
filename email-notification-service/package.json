@@ -1,0 +1,21 @@
+{
+  "name": "email-notification-service",
+  "version": "1.0.0",
+  "description": "",
+  "main": "handler.js",
+  "dependencies": {
+    "ansi-styles": "^6.2.1",
+    "nodemailer": "^6.9.16",
+    "serverless": "^4.4.16",
+    "util-deprecate": "^1.0.2"
+  },
+  "devDependencies": {
+    "serverless-offline": "^14.4.0"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}

@@ -1,0 +1,21 @@
+org: shaynebank
+app: shayne-bank
+service: email-notification-service
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  environment:
+    GMAIL_USER: ${env:GMAIL_USER}
+    GMAIL_PASS: ${env:GMAIL_PASS}
+    
+functions:
+  hello:
+    handler: handler.sendEmailNotification
+    events:
+      - http:
+          path: send-email
+          method: post
+
+plugins:
+  - serverless-offline
